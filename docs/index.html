@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RELAY — Readout-Driven Early Stopping and Visual Relay</title>
+  <meta name="description" content="RELAY: Readout-Driven Early Stopping and Visual Relay for Multimodal Multi-Agent Reasoning. Training-free adaptive early stopping and context-reset visual relay for vision-language models." />
+  <meta property="og:title" content="RELAY: Readout-Driven Early Stopping and Visual Relay" />
+  <meta property="og:description" content="Training-free readout-driven early stopping and context-reset visual relay for multimodal multi-agent reasoning." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://showlab.github.io/RELAY/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Mulish:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="sr-only" href="#main-content">Skip to main content</a>
+
+  <!-- ======================================================================
+       Sticky Morphing Glassmorphic Header
+       ====================================================================== -->
+  <header class="site-header is-dark is-top" id="site-header">
+    <a class="wordmark" href="#top" aria-label="RELAY Home">
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="1.6" opacity="0.45" />
+        <path d="M7 14h5.5m2.5 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <circle cx="13.5" cy="14" r="2.6" fill="#5fbfae" />
+        <path d="M18.5 10.5L22 14l-3.5 3.5" stroke="#d9a548" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>RELAY</span>
+    </a>
+
+    <nav aria-label="Primary Navigation">
+      <a href="#simulator">Simulator</a>
+      <a href="#overview">Overview</a>
+      <a href="#cases">Cases</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#efficiency">Efficiency</a>
+      <a href="#release">Release</a>
+      <a href="#citation">Cite</a>
+    </nav>
+
+    <div class="nav-right">
+      <div class="nav-institutions" aria-label="Affiliations">
+        <span class="nav-logo-swap">
+          <img class="logo-light" src="assets/logos/nus_light.png" alt="National University of Singapore" />
+          <img class="logo-dark" src="assets/logos/nus_dark.png" alt="National University of Singapore" />
+        </span>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <span class="nav-logo-swap">
+          <img class="logo-light" src="assets/logos/showlab_light.png" alt="Show Lab" />
+          <img class="logo-dark" src="assets/logos/showlab_dark.png" alt="Show Lab" />
+        </span>
+      </div>
+      <a class="nav-paper" href="https://arxiv.org/abs/2611.37149" target="_blank" rel="noopener">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true">
+          <path d="M5 3h7l4 4v10a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" />
+          <path d="M12 3v4h4M7.5 11h5M7.5 14h3.5" stroke-linecap="round" />
+        </svg>
+        arXiv Paper
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <i></i><i></i><i></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ====================================================================
+         Hero (Dark Spotlight Canvas + Ambient Neural Relay Field)
+         ==================================================================== -->
+    <section class="hero dark-trigger" id="top">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-shade" aria-hidden="true"></div>
+
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <i></i>
+          <span>Training-Free Multimodal Multi-Agent Reasoning</span>
+        </div>
+
+        <h1><span>RELAY</span></h1>
+
+        <p class="hero-sub">
+          Readout-Driven Early Stopping and Visual Relay<br />
+          for Multimodal Multi-Agent Reasoning
+        </p>
+
+        <div class="hero-authors" aria-label="Authors">
+          <span><a href="https://openreview.net/profile?id=~Binjie_Zhang1" target="_blank" rel="noopener">Binjie Zhang</a><sup>1,*</sup></span>
+          <span><a href="https://openreview.net/profile?id=~Jiahao_Tang2" target="_blank" rel="noopener">Jiahao Tang</a><sup>2,*</sup></span>
+          <span><a href="https://openreview.net/profile?id=~Ling_Xing1" target="_blank" rel="noopener">Ling Xing</a><sup>3</sup></span>
+          <span><a href="https://openreview.net/profile?id=~Alex_Jinpeng_Wang1" target="_blank" rel="noopener">Alex Jinpeng Wang</a><sup>2,†</sup></span>
+          <span><a href="https://openreview.net/profile?id=~Mike_Zheng_Shou1" target="_blank" rel="noopener">Mike Zheng Shou</a><sup>1,†</sup></span>
+        </div>
+
+        <div class="hero-affils" aria-label="Institutions">
+          <span><sup>1</sup>Show Lab, National University of Singapore</span>
+          <span><sup>2</sup>Central South University</span>
+          <span><sup>3</sup>Nanjing University of Science and Technology</span>
+        </div>
+        <div class="hero-affils" style="margin-top:4px;opacity:0.78;font-size:12.5px;" aria-label="Author notes">
+          <span><sup>*</sup>Equal contribution</span>
+          <span><sup>†</sup>Corresponding authors</span>
+        </div>
+
+        <div class="hero-btns">
+          <a class="hbtn hbtn-solid" href="https://arxiv.org/abs/2611.37149" target="_blank" rel="noopener">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5 3h7l4 4v10a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" />
+              <path d="M12 3v4h4M7.5 11h5M7.5 14h3.5" stroke-linecap="round" />
+            </svg>
+            Paper (arXiv)
+          </a>
+          <a class="hbtn hbtn-accent" href="#simulator">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8l9.2 5.2-9.2 5.2V4.8z" /></svg>
+            Live Simulator
+          </a>
+          <a class="hbtn hbtn-glass" href="#results">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 16h14M5 13l3.5-4 3 2.5L15 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Benchmark Explorer
+          </a>
+          <a class="hbtn hbtn-glass" href="#cases">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" stroke-linecap="round" />
+            </svg>
+            Verified Cases
+          </a>
+          <a class="hbtn hbtn-glass hbtn-soon" href="#release">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M7 6L3 10l4 4M13 6l4 4-4 4M11 4l-2 12" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Code <span class="hbtn-soon-tag">Coming Soon</span>
+          </a>
+        </div>
+
+        <div class="hero-logos">
+          <img src="assets/logos/nus_dark.png" alt="National University of Singapore" />
+          <span class="logo-sep" aria-hidden="true"></span>
+          <img src="assets/logos/showlab_dark.png" alt="Show Lab" />
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <div class="hero-meta">
+          <span><b>+3.1 / +3.4 pp</b> vs LatentMAS</span>
+          <span><b>−23.6% / −39.1%</b> Tokens</span>
+          <span><b>1.60× / 2.59×</b> B200 Speedup</span>
+        </div>
+        <a class="hero-cue" href="#simulator" aria-label="Scroll to interactive simulator">
+          <span>Explore</span>
+          <i></i>
+        </a>
+        <button class="hero-pause" id="hero-pause" type="button" aria-label="Pause ambient background" aria-pressed="false" title="Pause / Resume ambient motion">
+          <svg id="hero-pause-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" /><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Section 1: Live Paradigm & Trajectory Simulator (.dark-section)
+         ==================================================================== -->
+    <section class="sim-section dark-section dark-trigger" id="simulator">
+      <div class="wide-width">
+        <div class="head-row reveal">
+          <div>
+            <div class="kicker">Interactive Execution Simulator</div>
+            <h2>Stop early when easy, <em>reset &amp; zoom</em> when hard.</h2>
+          </div>
+          <div>
+            <p class="lead">
+              Watch how three paradigms process the exact same frozen Test questions in real time.
+            </p>
+            <p>
+              Fixed 4-agent pipelines spend unnecessary compute on easy questions and pass flawed text downstream on hard ones. RELAY monitors non-invasive latent readouts on a Shared Visual Cache, halting early in Stage 1 or resetting the context with zoomed Perceiver crops in Stage 2.
+            </p>
+          </div>
+        </div>
+
+        <div class="sim-cards reveal" id="sim-cards" role="tablist" aria-label="Simulator scenarios"></div>
+
+        <div class="sim-stage reveal" id="sim-stage">
+          <div class="sim-topbar">
+            <div class="sim-query-meta">
+              <div class="sim-thumb-wrap">
+                <img class="sim-thumb" id="sim-img" src="assets/cases/mathvista_34.png" alt="Query visual input" />
+                <div class="sim-crop-preview" id="sim-crop-wrap" style="display:none;">
+                  <img id="sim-crop-img" src="" alt="Perceiver zoomed crop" />
+                  <span id="sim-crop-lbl">Crop</span>
+                </div>
+              </div>
+              <div class="sim-query-text">
+                <small id="sim-dataset-lbl"></small>
+                <p id="sim-question-lbl"></p>
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <button class="sim-btn sim-btn-primary" id="sim-play" type="button">Pause</button>
+              <button class="sim-btn" id="sim-step" type="button">Step +128</button>
+              <button class="sim-btn" id="sim-replay" type="button">Replay</button>
+              <button class="sim-btn" id="sim-speed" type="button">1× Speed</button>
+            </div>
+          </div>
+
+          <div class="sim-scrubber">
+            <span class="sim-cache-pill"><i></i>Shared Visual Cache R (Encoded Once)</span>
+            <input type="range" id="sim-slider" min="0" max="1000" value="0" aria-label="Simulation token timeline" />
+            <span id="sim-clock">0 / 960 tok</span>
+          </div>
+
+          <div class="sim-lanes" id="sim-lanes"></div>
+
+          <div class="sim-legend">
+            <span><i style="background:#5fbfae"></i>Solver Generation</span>
+            <span><i style="background:#f3cf83"></i>Latent Readout Probe (10 tok)</span>
+            <span><i style="background:#d9a548"></i>Perceiver Box Crop</span>
+            <span><i style="background:#72e0cc"></i>One-Step Quick Check (7 tok)</span>
+            <span><i style="background:#3b82c4"></i>Clean Verifier Re-Solve</span>
+            <span><i style="background:#7d8fa6"></i>LatentMAS Latent Steps</span>
+            <span><i style="background:#d55e00"></i>Overthinking / Hallucinated Tail</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Light Paper Body Wrapper (with subtle editorial paper grain)
+         ==================================================================== -->
+    <div class="paper-body">
+
+      <!-- ==================================================================
+           Section 2: Overview, Headline Numbers & Empirical Motivation Bento
+           ================================================================== -->
+      <section class="block" id="overview">
+        <div class="content-width">
+          <div class="head-row reveal">
+            <div>
+              <div class="kicker">Overview &amp; Empirical Findings</div>
+              <h2>Why fixed multimodal agent chains <em>waste tokens</em> and lose accuracy.</h2>
+            </div>
+            <div>
+              <p class="lead">
+                Existing multimodal multi-agent systems run a rigid chain of agents on every input, regardless of visual difficulty.
+              </p>
+              <p>
+                RELAY coordinates three roles from a <strong>single frozen VLM</strong> — an initial <strong>Solver</strong>, a visual localization <strong>Perceiver</strong>, and a trace-free <strong>Verifier</strong> — using two online designs coupled with zero-rollout Offline Trace-Replay Policy Search (TRPS).
+              </p>
+            </div>
+          </div>
+
+          <div class="stats-grid reveal">
+            <div class="stat-card">
+              <strong>+3.1 / +3.4 pp</strong>
+              <span>Higher Accuracy vs. LatentMAS</span>
+              <small>73.5% on Qwen3-VL-8B and 72.7% on Qwen3-VL-4B across 921 frozen test items (3 seeds, p &lt; 0.001).</small>
+            </div>
+            <div class="stat-card accent-gold">
+              <strong>−23.6% / −39.1%</strong>
+              <span>Decoding Token Reduction</span>
+              <small>526 tok (8B) and 441 tok (4B) vs. 689 / 723 tok for 4-agent LatentMAS, with only ~4.3%–4.5% readout overhead.</small>
+            </div>
+            <div class="stat-card accent-blue">
+              <strong>1.60× / 2.59×</strong>
+              <span>End-to-End B200 GPU Speedup</span>
+              <small>13.31 s/q on 8B vs. 21.25 s (LatentMAS) and 34.46 s (TextMAS) across 91 paired test items (1.37× / 2.41× on 4B).</small>
+            </div>
+            <div class="stat-card">
+              <strong>1.38 s</strong>
+              <span>Offline TRPS Policy Search</span>
+              <small>Context reset decouples Verifier outputs from Solver cutoff, locking optimal thresholds on CPU with zero extra VLM rollouts.</small>
+            </div>
+          </div>
+
+          <div class="bento">
+            <article class="finding finding-hero reveal">
+              <div>
+                <div class="finding-idx">Empirical Motivation 01 · Trajectory Bifurcation</div>
+                <h3>Fast exits achieve ~78% accuracy; long-tail chains collapse by ~20 points.</h3>
+                <p>
+                  Across 2,763 test runs on Qwen3-VL-8B, <strong>75.8%</strong> of visual queries either finish naturally before 512 tokens (47.3%) or stabilize in Stage 1 by 256 tokens (28.0%), averaging ~78% accuracy in 261–276 tokens. The remaining <strong>24.2%</strong> drag into an unresolved long tail averaging 1,499 tokens where continued Solver accuracy drops to <strong>58.7%</strong>.
+                </p>
+              </div>
+              <div class="tier-bars">
+                <div class="tier-row">
+                  <span>Stage 1 Settled (28.0%)</span>
+                  <div class="track"><i style="--w:78.8%;--c:#5fbfae"></i></div>
+                  <b>78.8%</b>
+                </div>
+                <div class="tier-row">
+                  <span>Natural &lt;512 (47.3%)</span>
+                  <div class="track"><i style="--w:77.9%;--c:#8cc5e3"></i></div>
+                  <b>77.9%</b>
+                </div>
+                <div class="tier-row">
+                  <span>Long Tail &gt;512 (24.2%)</span>
+                  <div class="track"><i style="--w:58.7%;--c:#d55e00"></i></div>
+                  <b>58.7%</b>
+                </div>
+                <div class="tier-row">
+                  <span>+ Stage 2 Quick Check</span>
+                  <div class="track"><i style="--w:65.3%;--c:#d9a548"></i></div>
+                  <b>65.3%</b>
+                </div>
+              </div>
+            </article>
+
+            <article class="finding reveal">
+              <div>
+                <div class="finding-idx">Empirical Motivation 02 · Cross-Agent Anchoring</div>
+                <h3>Resetting flawed text beats appending verified clues by +49.3 pp.</h3>
+                <p>
+                  When the initial agent misreads a fine-grained visual detail, appending the exact same verified visual fact onto the flawed reasoning trace anchors the downstream agent to repeat its error (<strong>41.3%</strong>). Resetting the context (τ<sub>S</sub> ∩ H<sub>V</sub> = ∅) restores accuracy to <strong>90.7%</strong>.
+                </p>
+              </div>
+              <div>
+                <div class="big-metric">41.3% → 90.7% <small>(+49.3 pp)</small></div>
+                <div class="tier-bars">
+                  <div class="tier-row">
+                    <span>Keep Flawed Trace</span>
+                    <div class="track"><i style="--w:41.3%;--c:#d55e00"></i></div>
+                    <b>41.3%</b>
+                  </div>
+                  <div class="tier-row">
+                    <span>Context Reset</span>
+                    <div class="track"><i style="--w:90.7%;--c:#388f80"></i></div>
+                    <b>90.7%</b>
+                  </div>
+                </div>
+                <p class="scope-footnote">
+                  Diagnostic study on 12 development questions (25 perception-error states × 3 samples) with verified visual clues; decoder cost ratio 1.10× (511 vs. 464 tok), extra processed positions 1.85×.
+                </p>
+              </div>
+            </article>
+
+            <article class="finding reveal">
+              <div>
+                <div class="finding-idx">High-Resolution Synergy · Context Reset + Perceiver</div>
+                <h3>+4.1 pp macro accuracy at 0.39× processed tokens on 4K–8K scenes.</h3>
+                <p>
+                  Across V*Bench, HR-Bench 4K/8K, and MME-RealWorld-Lite (dev), supplying Perceiver crops <em>without</em> resetting the context stalls at 69.9% and loses 6.0 pp on 8K; resetting with random crops drops to 65.9%. Pairing context reset with Perceiver crops reaches <strong>74.0%</strong> macro (<strong>89.2%</strong> on V*Bench) while cutting shared-root processed tokens by <strong>61%</strong>.
+                </p>
+              </div>
+              <div>
+                <div class="big-metric gold">89.2% <small>on V*Bench (+10.9 pp)</small></div>
+                <div class="tier-bars">
+                  <div class="tier-row">
+                    <span>Reset + Perceiver</span>
+                    <div class="track"><i style="--w:74.0%;--c:#388f80"></i></div>
+                    <b>74.0%</b>
+                  </div>
+                  <div class="tier-row">
+                    <span>2-Agent LatentMAS</span>
+                    <div class="track"><i style="--w:69.9%;--c:#6d838c"></i></div>
+                    <b>69.9%</b>
+                  </div>
+                  <div class="tier-row">
+                    <span>Reset + Random Crops</span>
+                    <div class="track"><i style="--w:65.9%;--c:#d55e00"></i></div>
+                    <b>65.9%</b>
+                  </div>
+                </div>
+                <p class="scope-footnote">
+                  Baseline is 2-Agent LatentMAS (P–J, 4096 view; 7,373 shared-root processed tok vs. RELAY 2,870 = 0.39×; decoder positions 349 vs. 336 = 1.04×).
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Section 3: Verified Case Explorer with Interactive Crop Loupe (Dark)
+           ================================================================== -->
+      <section class="block dark-section dark-trigger" id="cases">
+        <div class="wide-width">
+          <div class="head-row reveal">
+            <div>
+              <div class="kicker">Trace-Verified Qualitative Inspector</div>
+              <h2>Six frozen Test cases — <em>including honest failure modes</em>.</h2>
+            </div>
+            <div>
+              <p class="lead">
+                Every image, bounding box, readout probability, and token count below comes directly from frozen Test execution logs.
+              </p>
+              <p>
+                Inspect how Stage 1 halts obvious inputs, how Stage 2 Quick Check and Clean Re-Solve rescue perceptual errors across Qwen3-VL-8B and InternVL3.5-8B-HF, and where raw softmax shortcuts or tight plot crops still fail.
+              </p>
+            </div>
+          </div>
+
+          <div class="case-filters reveal" id="case-filters" role="tablist" aria-label="Filter qualitative cases">
+            <button type="button" data-filter="all" aria-selected="true">All 6 Verified Cases</button>
+            <button type="button" data-filter="stage1" aria-selected="false">Stage 1 Stop</button>
+            <button type="button" data-filter="quickcheck" aria-selected="false">Stage 2 Quick Check</button>
+            <button type="button" data-filter="resolve" aria-selected="false">Stage 2 Re-Solve</button>
+            <button type="button" data-filter="crossfamily" aria-selected="false">Cross-Family</button>
+            <button type="button" class="filter-boundary" data-filter="boundary" aria-selected="false">Honest Boundary Cases</button>
+          </div>
+
+          <div class="case-strip reveal" id="case-strip"></div>
+
+          <div class="case-inspector reveal" id="case-inspector">
+            <div class="case-visual-col">
+              <div class="case-view-tools">
+                <div class="view-mode-pills" role="group" aria-label="Image view mode">
+                  <button type="button" id="view-orig" class="active">Original + Box</button>
+                  <button type="button" id="view-crop">Zoomed Crop</button>
+                  <button type="button" id="view-loupe">Hover Loupe</button>
+                </div>
+                <label style="font-size:12px;font-family:var(--mono);color:rgba(239,231,214,0.75);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="toggle-bbox" checked style="accent-color:var(--gold)" />
+                  Show Perceiver Box
+                </label>
+              </div>
+
+              <div class="case-canvas-stage" id="case-stage">
+                <div class="case-img-frame" id="case-img-frame">
+                  <img id="case-main-img" src="assets/cases/mathvista_34.png" alt="Benchmark test image" />
+                  <div class="case-bbox" id="case-bbox" style="display:none;">
+                    <span class="case-bbox-tag" id="case-bbox-tag">Perceiver Box</span>
+                  </div>
+                </div>
+                <div class="case-loupe" id="case-loupe"></div>
+              </div>
+              <div class="case-loupe-hint" id="case-loupe-hint">
+                Tip: Switch to "Zoomed Crop" or move cursor over the image in "Hover Loupe" mode to inspect fine-grained visual details.
+              </div>
+            </div>
+
+            <div class="case-detail-col" id="case-detail-col"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Section 4: Method Explorer & Interactive Stage-1 Sensitivity (.band)
+           ================================================================== -->
+      <section class="block band" id="method">
+        <div class="wide-width">
+          <div class="head-row reveal">
+            <div>
+              <div class="kicker">Methodology &amp; Offline TRPS</div>
+              <h2>Two online stages, one <em>frozen VLM</em>, zero extra tuning rollouts.</h2>
+            </div>
+            <div>
+              <p class="lead">
+                Click any architectural module to inspect its exact formulation and cost, then sweep the Stage 1 confidence threshold on real Dev traces below.
+              </p>
+            </div>
+          </div>
+
+          <div class="method-grid reveal">
+            <div class="method-fig-card">
+              <img id="method-fig-img" src="assets/figures/method_flow.png" alt="RELAY method flow diagram showing Shared Visual Cache, Stage 1 Readout-Driven Early Stopping, Stage 2 Context-Reset Visual Relay, and Offline TRPS" />
+              <div class="method-fig-cap">
+                <span><strong>Architecture Overview.</strong> Shared Visual Cache separates visual reuse from trace propagation.</span>
+                <button type="button" class="mini-zoom-btn" id="open-lightbox" style="border:1px solid var(--line);background:var(--paper-2);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:var(--ink);">Expand ↗</button>
+              </div>
+            </div>
+
+            <div class="method-inspector">
+              <div class="method-node-pills" id="method-pills" role="tablist" aria-label="RELAY architectural components"></div>
+              <div class="method-detail-box" id="method-detail"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage-1 Threshold Sensitivity Explorer -->
+          <div class="sens-card reveal">
+            <div class="sens-header">
+              <div>
+                <div class="kicker" style="margin-bottom:8px">Interactive Stage 1 Sensitivity (Real Dev 8B, N = 367 · 1,101 Runs)</div>
+                <h3>Wide, stable high-accuracy plateau across checkpoints</h3>
+                <p>
+                  Slide the Stage 1 confidence threshold τ<sub>s</sub> across the actual Qwen3-VL-8B development traces. High thresholds in <strong>[0.99, 0.9982]</strong> preserve or exceed full-length Solver accuracy (74.39%) while cutting redundant decoding, whereas dropping τ<sub>s</sub> below 0.95 triggers premature exits.
+                </p>
+              </div>
+              <div class="sens-toggles" id="sens-toggles"></div>
+            </div>
+
+            <div class="sens-controls-bar">
+              <div class="slider-wrap">
+                <label for="tau-slider">
+                  <span>Stage 1 Confidence Threshold (τ<sub>s</sub>)</span>
+                  <strong id="tau-display">0.9982 (Locked)</strong>
+                </label>
+                <input type="range" id="tau-slider" min="0" max="11" step="1" value="9" />
+                <div class="slider-ticks">
+                  <span>0.0 (Consist. Only)</span>
+                  <span>0.80</span>
+                  <span>0.95</span>
+                  <span>0.99</span>
+                  <span>0.9982★</span>
+                  <span>0.9995</span>
+                </div>
+              </div>
+              <div class="sens-readout-grid" id="sens-kpis"></div>
+            </div>
+
+            <div class="sens-charts-grid">
+              <div class="chart-box">
+                <div class="chart-box-title">
+                  <span>Development Accuracy (%) vs. τ<sub>s</sub></span>
+                  <small>Dashed = No Early Stop (74.39%)</small>
+                </div>
+                <svg class="chart-svg" id="sens-acc-svg" viewBox="0 0 540 245" role="img" aria-label="Stage 1 accuracy sensitivity chart"></svg>
+              </div>
+              <div class="chart-box">
+                <div class="chart-box-title">
+                  <span>Mean Decoding Tokens vs. τ<sub>s</sub></span>
+                  <small>Dashed = No Early Stop (690.8 tok)</small>
+                </div>
+                <svg class="chart-svg" id="sens-tok-svg" viewBox="0 0 540 245" role="img" aria-label="Stage 1 decoding tokens sensitivity chart"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Section 5: Interactive Pareto Frontier & Sortable Benchmark Results
+           ================================================================== -->
+      <section class="block" id="results">
+        <div class="wide-width">
+          <div class="head-row reveal">
+            <div>
+              <div class="kicker">Main Experimental Results</div>
+              <h2>Accuracy–cost <em>Pareto frontier</em> across scales, families &amp; modalities.</h2>
+            </div>
+            <div>
+              <p class="lead">
+                Switch between five verified evaluation suites to explore exact accuracy, decoding tokens, and scope boundaries.
+              </p>
+              <p>
+                Hover any point on the scatter plot or click column headers in the synchronized table below to sort by accuracy, token cost, or per-dataset performance.
+              </p>
+            </div>
+          </div>
+
+          <div class="suite-tabs reveal" id="suite-tabs" role="tablist" aria-label="Benchmark suites"></div>
+
+          <div class="pareto-panel reveal">
+            <div class="pareto-head">
+              <div>
+                <h3 id="pareto-title"></h3>
+                <small id="pareto-subtitle"></small>
+              </div>
+              <div class="pareto-legend">
+                <span><i style="background:#388f80"></i>RELAY (Ours)</span>
+                <span><i style="background:#d55e00"></i>Primary MAS Baseline</span>
+                <span><i style="background:#7a878c"></i>Other MAS / Upgrades</span>
+                <span><i style="background:#2866a8"></i>Single VLM / Solver</span>
+                <span><i style="background:#d9a548"></i>Ensemble / Triggers</span>
+              </div>
+            </div>
+
+            <div class="pareto-svg-wrap">
+              <svg class="chart-svg" id="pareto-svg" viewBox="0 0 960 390" role="img" aria-label="Accuracy versus token cost Pareto frontier"></svg>
+              <div class="pareto-tooltip" id="pareto-tooltip"></div>
+            </div>
+
+            <div class="scope-banner" id="pareto-scope"></div>
+          </div>
+
+          <div class="lb-panel reveal">
+            <div class="lb-scroll">
+              <table class="lb-table" id="lb-table">
+                <thead id="lb-thead"></thead>
+                <tbody id="lb-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Section 6: B200 GPU Latency, Execution Paths & Ablations (.band)
+           ================================================================== -->
+      <section class="block band" id="efficiency">
+        <div class="wide-width">
+          <div class="head-row reveal">
+            <div>
+              <div class="kicker">Systems Latency, Routing &amp; Ablations</div>
+              <h2>Token savings convert directly into <em>real B200 speedups</em>.</h2>
+            </div>
+            <div>
+              <p class="lead">
+                Periodic latent readouts add only 18.8–23.7 tokens (~4.3%–4.5%) because they reuse the Solver's KV cache in a single forward pass.
+              </p>
+              <p>
+                Under one locked policy, RELAY automatically scales Stage 2 invocation over fivefold from easy perception (MMStar, 7.6%) to multi-step geometry (WeMath, 39.7%).
+              </p>
+            </div>
+          </div>
+
+          <div class="eff-grid reveal">
+            <!-- B200 Latency Panel -->
+            <div class="eff-card">
+              <div class="eff-card-head">
+                <h3>NVIDIA B200 Wall-Clock Latency</h3>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <div class="mini-pills" id="lat-backbone-pills">
+                    <button type="button" data-bb="8B" class="active">8B</button>
+                    <button type="button" data-bb="4B">4B</button>
+                  </div>
+                  <div class="mini-pills" id="lat-ds-pills">
+                    <button type="button" data-ds="All" class="active">Overall</button>
+                    <button type="button" data-ds="MMStar">MMStar</button>
+                    <button type="button" data-ds="MathVista">MathVista</button>
+                    <button type="button" data-ds="WeMath">WeMath</button>
+                  </div>
+                </div>
+              </div>
+              <div class="lat-bars" id="lat-bars"></div>
+              <p class="scope-footnote" id="lat-note" style="margin-top:16px"></p>
+            </div>
+
+            <!-- Execution Path Breakdown Panel -->
+            <div class="eff-card">
+              <div class="eff-card-head">
+                <h3>Difficulty-Aware Execution Paths</h3>
+                <small style="font-family:var(--mono);font-size:11.5px;color:var(--ink-3)">Click any row for exact breakdown</small>
+              </div>
+              <div class="route-legend">
+                <span><i style="background:#388f80"></i>Stage 1 Stop</span>
+                <span><i style="background:#8cc5e3"></i>Natural (&lt;512)</span>
+                <span><i style="background:#d9a548"></i>Stage 2 Quick Check</span>
+                <span><i style="background:#2866a8"></i>Stage 2 Clean Re-Solve</span>
+              </div>
+              <div class="route-list" id="route-list"></div>
+              <div class="route-detail-box" id="route-detail"></div>
+
+              <div class="s2-summary-strip">
+                <div class="s2-mini">
+                  <small>Stage 2 Quick Check (7.9%)</small>
+                  <strong>65.3% · 589 tok</strong>
+                  <span>vs. 63.5% @ 1,466 tok (−59.8%)</span>
+                </div>
+                <div class="s2-mini">
+                  <small>Stage 2 Re-Solve (16.3%)</small>
+                  <strong>55.3% · 1,709 tok</strong>
+                  <span>vs. 56.4% @ 1,515 tok</span>
+                </div>
+                <div class="s2-mini">
+                  <small>All Stage 2 Triggered (24.2%)</small>
+                  <strong>58.6% · 1,342 tok</strong>
+                  <span>Parity (58.7%) at −10.5% cost</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ablation Study Interactive Filterable List -->
+          <div class="abl-card reveal">
+            <div class="eff-card-head">
+              <div>
+                <h3>Component, Timing &amp; Policy Search Ablations (Qwen3-VL-8B, 921 Test)</h3>
+                <p style="margin:4px 0 0;font-size:13.5px;color:var(--ink-2)">Every variant evaluated via deterministic replay on the same frozen 921-question test set (3 seeds).</p>
+              </div>
+              <div class="mini-pills" id="abl-filter-pills">
+                <button type="button" data-grp="all" class="active">All Variants</button>
+                <button type="button" data-grp="signals">Stage 1 &amp; 2 Signals</button>
+                <button type="button" data-grp="timing">Intervention Timing</button>
+                <button type="button" data-grp="relay">Visual Relay &amp; TRPS</button>
+              </div>
+            </div>
+            <div class="abl-list" id="abl-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Section 7: Release Status & BibTeX Citation
+           ================================================================== -->
+      <section class="block" id="release">
+        <div class="content-width">
+          <div class="head-row reveal">
+            <div>
+              <div class="kicker">Release Status &amp; Citation</div>
+              <h2>Paper live on <em>arXiv</em>; code coming soon.</h2>
+            </div>
+            <div>
+              <p class="lead">
+                Read the complete preprint on arXiv and explore all verified benchmark results interactively above. Public code release is currently being prepared.
+              </p>
+            </div>
+          </div>
+
+          <div class="code-cite-grid reveal">
+            <!-- Code Coming Soon & Release Roadmap Panel -->
+            <div class="code-panel">
+              <div class="code-panel-head">
+                <span style="font-family:var(--mono);font-size:12.5px;color:var(--teal);letter-spacing:0.1em;text-transform:uppercase;font-weight:600;">Release Roadmap</span>
+                <span class="release-pill-soon"><i></i>Code Coming Soon</span>
+              </div>
+              <div class="release-body">
+                <p class="release-desc">
+                  Our open-source implementation is temporarily withheld while we finalize release packaging. The paper, verified experimental results, and interactive visualizations are available now.
+                </p>
+                <div class="release-list">
+                  <div class="release-item is-live">
+                    <span class="release-dot"></span>
+                    <div class="release-item-text">
+                      <strong>arXiv Paper Preprint</strong>
+                      <span>Full paper, appendix, and experimental analyses (arXiv:2611.37149).</span>
+                    </div>
+                    <a class="release-tag is-link" href="https://arxiv.org/abs/2611.37149" target="_blank" rel="noopener">Read Paper &rarr;</a>
+                  </div>
+                  <div class="release-item is-live">
+                    <span class="release-dot"></span>
+                    <div class="release-item-text">
+                      <strong>Interactive Project Page</strong>
+                      <span>Live paradigm simulator, verified test cases, sensitivity curves, and Pareto frontier.</span>
+                    </div>
+                    <span class="release-tag is-done">Available</span>
+                  </div>
+                  <div class="release-item is-soon">
+                    <span class="release-dot"></span>
+                    <div class="release-item-text">
+                      <strong>Inference Engine &amp; Configs</strong>
+                      <span>Training-free Stage 1 readout &amp; Stage 2 visual relay for Qwen3-VL, InternVL3.5, and Qwen3-8B.</span>
+                    </div>
+                    <a class="release-tag is-pending" href="https://github.com/showlab/RELAY" target="_blank" rel="noopener">GitHub (Soon) &rarr;</a>
+                  </div>
+                  <div class="release-item is-soon">
+                    <span class="release-dot"></span>
+                    <div class="release-item-text">
+                      <strong>Offline TRPS &amp; Evaluation Suite</strong>
+                      <span>Trace-replay policy search, frozen splits, and benchmark evaluation scripts.</span>
+                    </div>
+                    <span class="release-tag is-pending">Coming Soon</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BibTeX Citation -->
+            <div id="citation">
+              <div class="citation-panel">
+                <div class="code-panel-head">
+                  <span style="font-family:var(--mono);font-size:12.5px;color:var(--gold);letter-spacing:0.1em;text-transform:uppercase;font-weight:600;">BibTeX Citation</span>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <a class="copy-btn" href="https://arxiv.org/abs/2611.37149" target="_blank" rel="noopener" style="text-decoration:none;">arXiv:2611.37149</a>
+                    <button type="button" class="copy-btn" id="copy-bib">Copy BibTeX</button>
+                  </div>
+                </div>
+                <pre><code id="bib-content"></code></pre>
+              </div>
+              <div style="margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--paper-2);border:1px solid var(--line);font-size:13.5px;color:var(--ink-2);line-height:1.6;">
+                <strong style="color:var(--ink);display:block;margin-bottom:4px;">Locked Default Policy Parameters</strong>
+                <span style="font-family:var(--mono);font-size:12px;color:var(--c-persist);">
+                  θ* = (t₁=128, t₂=256, h=512, τ<sub>s</sub>=0.9982, τ<sub>g</sub>=0.9)
+                </span>
+                <div style="margin-top:6px;">
+                  Training-free across <strong>Qwen3-VL-8B-Instruct</strong>, <strong>Qwen3-VL-4B-Instruct</strong>, <strong>InternVL3.5-8B-HF</strong>, and <strong>Qwen3-8B</strong> (bf16, temperature 0.6, top-p 0.95, top-k 20).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       Atmospheric Dark Footer
+       ====================================================================== -->
+  <footer class="site-footer dark-trigger">
+    <div class="content-width">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="footer-brand-logos">
+            <img src="assets/logos/nus_dark.png" alt="National University of Singapore" />
+            <img src="assets/logos/showlab_dark.png" alt="Show Lab" />
+          </div>
+          <p>
+            <strong>RELAY</strong> — Readout-Driven Early Stopping and Visual Relay for Multimodal Multi-Agent Reasoning.
+          </p>
+          <div class="footer-links">
+            <a href="https://arxiv.org/abs/2611.37149" target="_blank" rel="noopener">arXiv Paper</a>
+            <a href="https://github.com/showlab/RELAY" target="_blank" rel="noopener">GitHub</a>
+            <a href="#simulator">Simulator</a>
+            <a href="#cases">Cases</a>
+            <a href="#method">Method</a>
+            <a href="#results">Results</a>
+            <a href="#release">Code (Soon)</a>
+            <a href="#citation">BibTeX</a>
+          </div>
+        </div>
+
+        <div class="footer-authors">
+          <h2>Authors &amp; Institutions</h2>
+          <div class="footer-names">
+            <span><a href="https://openreview.net/profile?id=~Binjie_Zhang1" target="_blank" rel="noopener">Binjie Zhang</a><sup>1,*</sup></span>
+            <span><a href="https://openreview.net/profile?id=~Jiahao_Tang2" target="_blank" rel="noopener">Jiahao Tang</a><sup>2,*</sup></span>
+            <span><a href="https://openreview.net/profile?id=~Ling_Xing1" target="_blank" rel="noopener">Ling Xing</a><sup>3</sup></span>
+            <span><a href="https://openreview.net/profile?id=~Alex_Jinpeng_Wang1" target="_blank" rel="noopener">Alex Jinpeng Wang</a><sup>2,†</sup></span>
+            <span><a href="https://openreview.net/profile?id=~Mike_Zheng_Shou1" target="_blank" rel="noopener">Mike Zheng Shou</a><sup>1,†</sup></span>
+          </div>
+          <div class="footer-affiliations">
+            <span><sup>1</sup>Show Lab, National University of Singapore</span>
+            <span><sup>2</sup>Central South University</span>
+            <span><sup>3</sup>Nanjing University of Science and Technology</span>
+          </div>
+          <div class="footer-affiliations" style="margin-top:6px;opacity:0.75;font-size:12px;">
+            <span><sup>*</sup>Equal contribution</span>
+            <span><sup>†</sup>Corresponding authors</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Show Lab, National University of Singapore · RELAY Project</span>
+        <span>All benchmark figures, traces, and metrics verified against frozen evaluation artifacts.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Method Diagram Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded method flow diagram">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close expanded view">×</button>
+    <div class="lightbox-inner">
+      <img src="assets/figures/method_flow.png" alt="RELAY architecture diagram full resolution" style="width:100%;height:auto;" />
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

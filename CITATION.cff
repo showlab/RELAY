@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you find RELAY useful in your research, please cite our arXiv paper."
+title: "RELAY: Readout-Driven Early Stopping and Visual Relay for Multimodal Multi-Agent Reasoning"
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Binjie
+    affiliation: "Show Lab, National University of Singapore"
+  - family-names: Tang
+    given-names: Jiahao
+    affiliation: "Central South University"
+  - family-names: Xing
+    given-names: Ling
+    affiliation: "Nanjing University of Science and Technology"
+  - family-names: Wang
+    given-names: Alex Jinpeng
+    affiliation: "Central South University"
+  - family-names: Shou
+    given-names: Mike Zheng
+    affiliation: "Show Lab, National University of Singapore"
+repository-code: "https://github.com/showlab/RELAY"
+url: "https://showlab.github.io/RELAY/"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "RELAY: Readout-Driven Early Stopping and Visual Relay for Multimodal Multi-Agent Reasoning"
+  authors:
+    - family-names: Zhang
+      given-names: Binjie
+    - family-names: Tang
+      given-names: Jiahao
+    - family-names: Xing
+      given-names: Ling
+    - family-names: Wang
+      given-names: Alex Jinpeng
+    - family-names: Shou
+      given-names: Mike Zheng
+  journal: "arXiv preprint arXiv:2611.37149"
+  year: 2026
+  url: "https://arxiv.org/abs/2611.37149"
